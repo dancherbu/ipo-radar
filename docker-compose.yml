@@ -1,0 +1,28 @@
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ipo-radar-frontend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${IPO_RADAR_HOST_PORT:-8092}:80"
+    mem_limit: 128m
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:80/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    networks:
+      - ipo-radar-network
+      - app_network
+
+networks:
+  ipo-radar-network:
+    name: ipo-radar-network
+    driver: bridge
+  app_network:
+    external: true
